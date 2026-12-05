@@ -2,6 +2,8 @@ package com.husen.employee_management_api.service;
 
 import com.husen.employee_management_api.dto.EmployeeRequest;
 import com.husen.employee_management_api.dto.EmployeeResponse;
+import com.husen.employee_management_api.exception.EmployeeNotFoundException;
+import com.husen.employee_management_api.exception.InvalidMethodParameterException;
 import com.husen.employee_management_api.model.Employee;
 import com.husen.employee_management_api.repository.EmployeeRepository;
 import com.husen.employee_management_api.util.AppConstants;
@@ -59,6 +61,10 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Override
     public EmployeeResponse getEmployeeById(Long id) {
 
+        if(id == null || id == 0) {
+            throw new InvalidMethodParameterException(AppConstants.INVALID_EMPLOYEE_ID_MSG);
+        }
+
         Employee employee = findEmployeeById(id);
 
         return mapToEmployeeResponse(employee);
@@ -66,6 +72,14 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     @Override
     public EmployeeResponse updateEmployee(Long employeeId, EmployeeRequest employeeRequest) {
+
+        if(employeeId == null || employeeId == 0) {
+            throw new InvalidMethodParameterException(AppConstants.INVALID_EMPLOYEE_ID_MSG);
+        }
+
+        if(employeeRequest == null) {
+            throw new InvalidMethodParameterException(AppConstants.INVALID_EMPLOYEE_OBJECT_MSG);
+        }
 
         Employee employee = findEmployeeById(employeeId);
 
@@ -86,10 +100,10 @@ public class EmployeeServiceImpl implements EmployeeService{
     private Employee findEmployeeById(Long id){
 
         if(id == null || id == 0) {
-            throw new RuntimeException(AppConstants.INVALID_EMPLOYEE_ID_MSG);
+            throw new InvalidMethodParameterException(AppConstants.INVALID_EMPLOYEE_ID_MSG);
         }
         return employeeRepository.findById(id)
-                .orElseThrow(() ->new RuntimeException(AppConstants.EMPLOYEE_NOT_FOUND_MSG));
+                .orElseThrow(() ->new EmployeeNotFoundException(AppConstants.EMPLOYEE_NOT_FOUND_MSG));
     }
 
     private EmployeeResponse mapToEmployeeResponse(Employee employee){
