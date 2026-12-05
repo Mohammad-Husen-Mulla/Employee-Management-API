@@ -12,4 +12,11 @@ public class CentralExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<?> handleEmployeeNotFoundException(EmployeeNotFoundException exception){
         return ResponseEntity.badRequest().body(exception.getMessage());
     }
+
+    @ExceptionHandler(InvalidMethodParameterException.class)
+    public ResponseEntity<?> handleInvalidMethodParameterException(InvalidMethodParameterException exception){
+        return ResponseEntity
+                .badRequest()
+                .body(exception.getMessage());
+    }
 }
